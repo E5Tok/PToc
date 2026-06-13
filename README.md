@@ -1,36 +1,129 @@
-# Pedro Estuardo Toc Vix
+# PToc — Jenkins DevSecOps + Cypress E2E
 
-QA Automation Engineer & DevSecOps practitioner based in Guatemala. I build automated testing frameworks, CI/CD pipelines with integrated security gates, and containerized infrastructure that ships quality software faster.
+![Jenkins](https://img.shields.io/badge/Jenkins-LTS--JDK17-D24939?style=flat&logo=jenkins&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)
+![Cypress](https://img.shields.io/badge/Cypress-E2E-17202C?style=flat&logo=cypress&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![DevSecOps](https://img.shields.io/badge/DevSecOps-Pipeline-000000?style=flat&logo=owasp&logoColor=white)
 
----
-
-## Tech Stack
-
-![Cypress](https://img.shields.io/badge/Cypress-17202C?style=for-the-badge&logo=cypress&logoColor=white)
-![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![OWASP](https://img.shields.io/badge/OWASP-000000?style=for-the-badge&logo=owasp&logoColor=white)
+Infraestructura DevSecOps con Jenkins containerizado y suite de pruebas E2E con Cypress. El entorno levanta con un solo comando y está diseñado para integrarse como pipeline de CI/CD con security gates.
 
 ---
 
-## Featured Projects
+## Arquitectura
 
-| # | Repository | Description | Stack |
-|---|-----------|-------------|-------|
-| 1 | [cypress-e2e-suite](https://github.com/E5Tok/cypress-e2e-suite) | E2E + API test suite with Page Object Model | Cypress · TypeScript |
-| 2 | [jenkins-devsecops-pipeline](https://github.com/E5Tok/jenkins-devsecops-pipeline) | CI/CD pipeline with SCA, Trivy & OWASP ZAP gates | Jenkins · Docker · Groovy |
-| 3 | [cypress-framework](https://github.com/E5Tok/cypress-framework) | Advanced Cypress architecture with custom commands | Cypress · TypeScript · GitHub Actions |
-| 4 | [tuleap-qa-workflow](https://github.com/E5Tok/tuleap-qa-workflow) | QA management: test plans, bug templates, traceability | Tuleap · Markdown |
-| 5 | [docker-infra](https://github.com/E5Tok/docker-infra) | Containerized Jenkins + services infrastructure | Docker Compose · Shell |
+```
+INGENSOFTWARE/
+├── docker-compose.yml        # Jenkins BlueOcean containerizado
+├── cypress/
+│   ├── e2e/
+│   │   └── saucedemo_test.cy.js   # Tests E2E SauceDemo
+│   ├── fixtures/
+│   └── support/
+└── cypress_framework/
+    ├── cypress.config.js
+    ├── cypress/
+    │   └── e2e/
+    │       ├── ingenieriadesoft.cy.js
+    │       ├── spec.cy.js
+    │       └── 2-advanced-examples/   # 15+ test suites avanzadas
+    └── package.json
+```
 
 ---
 
-## Contact
+## Requisitos
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)]
-(https://www.linkedin.com/in/estuardo-toc-vix-b993a4366/)
-[![Email](https://img.shields.io/badge/Email-D14836?style=flat&logo=gmail&logoColor=white)](mailto:estuardotok@gmail.com)
+- Docker Desktop instalado y corriendo
+- Puerto `8080` libre en tu máquina
+
+---
+
+## Levantar el entorno
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/E5Tok/PToc.git
+cd PToc
+
+# Levantar Jenkins
+docker-compose up -d
+
+# Verificar que está corriendo
+docker ps
+```
+
+Jenkins queda disponible en `http://localhost:8080`
+
+Para obtener la contraseña inicial de administrador:
+
+```bash
+docker exec jenkins-blueocean cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
+---
+
+## Ejecutar los tests Cypress
+
+```bash
+cd cypress_framework
+
+# Instalar dependencias
+npm install
+
+# Ejecutar en modo headless
+npx cypress run
+
+# Ejecutar con interfaz gráfica
+npx cypress open
+```
+
+---
+
+## Tests incluidos
+
+| Suite | Descripción | Tipo |
+|-------|-------------|------|
+| `saucedemo_test.cy.js` | Login, carrito y checkout en SauceDemo | E2E |
+| `ingenieriadesoft.cy.js` | Flujos de la app de ingeniería | E2E |
+| `spec.cy.js` | Casos de prueba generales | E2E |
+| `2-advanced-examples/` | Actions, API, cookies, network, storage | E2E avanzado |
+
+---
+
+## Docker Compose
+
+```yaml
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins-blueocean
+    privileged: true
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - ./jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+```
+
+El socket de Docker se monta para que Jenkins pueda ejecutar contenedores desde el pipeline (Docker-in-Docker).
+
+---
+
+## Roadmap
+
+- [ ] Jenkinsfile con pipeline declarativo de 5 etapas
+- [ ] Integración de Trivy para escaneo de contenedores
+- [ ] OWASP ZAP security gate
+- [ ] Reporte de resultados Cypress en Jenkins
+- [ ] Integración con repositorio [cypress-e2e-suite](https://github.com/E5Tok)
+
+---
+
+## Autor
+
+**Pedro Estuardo Toc Vix** — QA Automation Engineer | DevSecOps  
+[GitHub](https://github.com/E5Tok) · [LinkedIn](https://www.linkedin.com/in/estuardo-toc-vix-b993a4366)
